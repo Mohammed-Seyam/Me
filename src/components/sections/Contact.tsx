@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { Reveal } from "@/components/ui/Reveal";
@@ -7,14 +7,14 @@ import { external } from "@/lib/utils";
 
 export function Contact() {
   const { github, linkedin, email } = siteConfig.links;
-  type Channel = { label: string; value: string; href: string; icon: React.ReactNode; newTab: boolean };
+  type Channel = { label: string; href: string; icon: React.ReactNode; newTab: boolean };
   const candidates: Array<Channel | null> = [
     email
-      ? { label: "Email", value: email, href: `mailto:${email}`, icon: <Mail aria-hidden className="size-4 stroke-[1.6]" />, newTab: false }
+      ? { label: "Email", href: `mailto:${email}`, icon: <Mail aria-hidden className="size-5 stroke-[1.6]" />, newTab: false }
       : null,
-    { label: "GitHub", value: github.replace("https://", ""), href: github, icon: <GithubIcon className="size-4" />, newTab: true },
+    { label: "GitHub", href: github, icon: <GithubIcon className="size-5" />, newTab: true },
     linkedin
-      ? { label: "LinkedIn", value: linkedin.replace(/^https?:\/\/(www\.)?/, ""), href: linkedin, icon: <LinkedinIcon className="size-4" />, newTab: true }
+      ? { label: "LinkedIn", href: linkedin, icon: <LinkedinIcon className="size-5" />, newTab: true }
       : null,
   ];
   const channels = candidates.filter((c): c is Channel => c !== null);
@@ -48,21 +48,17 @@ export function Contact() {
               {!email && <span className="text-[13px] text-muted">via GitHub</span>}
             </div>
 
-            <ul className="mt-14 max-w-2xl divide-y divide-line border-y border-line">
+            <ul className="mt-14 flex flex-wrap gap-3">
               {channels.map((c) => (
                 <li key={c.label}>
                   <a
                     href={c.href}
                     {...(c.newTab ? external : {})}
-                    className="group flex min-h-14 items-center justify-between gap-4 py-4 transition-colors"
+                    aria-label={c.newTab ? `${c.label} (opens in a new tab)` : c.label}
+                    title={c.label}
+                    className="flex size-12 items-center justify-center rounded-full border border-line-strong text-muted transition-colors hover:border-accent hover:text-accent"
                   >
-                    <span className="flex items-center gap-4">
-                      <span className="text-muted transition-colors group-hover:text-accent">{c.icon}</span>
-                      <span className="label-mono w-20 !text-[10.5px] text-muted">{c.label}</span>
-                      <span className="truncate font-mono text-[13.5px] text-fg">{c.value}</span>
-                    </span>
-                    {c.newTab && <span className="sr-only">(opens in a new tab)</span>}
-                    <ArrowUpRight aria-hidden className="size-4 shrink-0 text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg" />
+                    {c.icon}
                   </a>
                 </li>
               ))}
