@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                      */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --bg: #f5f6f2;
+  --surface: #ffffff;
+  --surface-2: #eceee8;
+  --fg: #171b19;
+  --muted: #69736d;
+  --accent: #537f35;
+  --accent-ink: #ffffff;
+  --border: #e1e6de;
+  --border-strong: #c9d0c5;
+  --grid: rgba(23, 27, 25, 0.045);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-h: 64px;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111315;
+  --surface: #1b2022;
+  --surface-2: #161a1c;
+  --fg: #e8ece8;
+  --muted: #929b96;
+  --accent: #a3d977;
+  --accent-ink: #111315;
+  --border: #303735;
+  --border-strong: #46504d;
+  --grid: rgba(232, 236, 232, 0.035);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                               */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--nav-h) + 16px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Open dialogs lock page scroll. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Theme change: one View Transition crossfade (see ThemeToggle), which is
+   layout-neutral and far cheaper than per-element colour transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease);
+}
+
+/* ------------------------------------------------------------------ */
+/* Components & utilities                                             */
+/* ------------------------------------------------------------------ */
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.71875rem; /* 11.5px */
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Scroll reveal. Hidden state only applies when JS is running (html.js),
+   so content is never invisible without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 650ms var(--ease),
+      transform 650ms var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero entrance — pure CSS so it runs before hydration. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 200);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter-rise {
+    animation: rise 600ms var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .enter-fade {
+    animation: fade 500ms var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .enter-draw {
+    stroke-dasharray: var(--len, 200);
+    animation: draw 700ms var(--ease) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .flow-dash {
+    animation: dash-flow 900ms linear infinite;
+  }
+  .pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse-ring 2.4s var(--ease) infinite;
+  }
+}
+
+/* Navigation underline */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms ease-out, background-color 250ms ease-out;
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+.nav-link[aria-current="true"]::after {
+  transform: scaleX(1);
+  background: var(--accent);
+}
+
+/* Full-screen explorer dialog */
+dialog.explorer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+dialog.explorer::backdrop {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.explorer[open] {
+    animation: rise 320ms var(--ease) both;
+  }
+}
+
+/* Architecture diagram nodes (SVG) */
+.arch-node {
+  cursor: pointer;
+  outline: none;
+}
+.arch-node:focus-visible .arch-node-box {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* Hide scrollbars on horizontally scrolling tab bars while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Small round control used by the flow player */
+.ctl {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  color: var(--fg);
+  transition: border-color 200ms ease-out, background-color 200ms ease-out, opacity 200ms ease-out;
+}
+.ctl:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.ctl:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ctl[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+/* Translucent overlay surfaces above the 3D architecture scene */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(23, 27, 25, 0.09);
+  --glass-hover: rgba(23, 27, 25, 0.05);
+}
+.dark {
+  --glass-bg: rgba(27, 32, 34, 0.68);
+  --glass-border: rgba(232, 236, 232, 0.1);
+  --glass-hover: rgba(232, 236, 232, 0.06);
+}
+.arch-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: 0 10px 40px -18px rgba(0, 0, 0, 0.45);
+}
+.glass-ctl {
+  display: inline-flex;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-border);
+  padding: 0 0.5rem;
+  color: var(--fg);
+  transition: background-color 200ms, border-color 200ms, opacity 200ms;
+}
+.glass-ctl:hover:not(:disabled) {
+  background: var(--glass-hover);
+  border-color: var(--border-strong);
+}
+.glass-ctl:disabled {
+  opacity: 0.35;
+}
